@@ -1,0 +1,466 @@
+<title>Trail Tracker 2026</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Trail Tracker 2026 is a hiking log for a group of friends in Washington state. It lists every hike taken in 2026 with the date, location, attendees, difficulty, length, group (Boys/Girls/Family), trail notes, and links to Google Photos albums and AllTrails pages. Resembles a hike log, activity journal, or outdoor adventure tracker.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
+
+<style>
+/* Layout: filter bar + scrollable card grid */
+:root {
+  --bg: #f7f6f3;
+  --surface: #ffffff;
+  --surface2: #f0ede6;
+  --fg: #1a1a18;
+  --fg2: #5a5a52;
+  --border: #e2ddd5;
+  --green: #2d6a4f;
+  --green-light: #d8f3dc;
+  --green-mid: #52b788;
+  --amber: #c77800;
+  --amber-light: #fff3cd;
+  --red: #c0392b;
+  --red-light: #fde8e6;
+  --blue: #1a6f9c;
+  --blue-light: #deeaf4;
+  --purple: #6c3fa0;
+  --purple-light: #ede4f8;
+  --radius: 12px;
+  --shadow: 0 1px 4px rgba(0,0,0,.08), 0 4px 16px rgba(0,0,0,.06);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161714;
+    --surface: #1f2018;
+    --surface2: #272821;
+    --fg: #e8e6df;
+    --fg2: #9a9a8e;
+    --border: #35362e;
+    --green: #52b788;
+    --green-light: #0d2b1e;
+    --green-mid: #52b788;
+    --amber: #f0a500;
+    --amber-light: #2b2000;
+    --red: #e55a4e;
+    --red-light: #2b1210;
+    --blue: #5aace0;
+    --blue-light: #0d2030;
+    --purple: #a67fd4;
+    --purple-light: #1e1030;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #161714;
+  --surface: #1f2018;
+  --surface2: #272821;
+  --fg: #e8e6df;
+  --fg2: #9a9a8e;
+  --border: #35362e;
+  --green: #52b788;
+  --green-light: #0d2b1e;
+  --green-mid: #52b788;
+  --amber: #f0a500;
+  --amber-light: #2b2000;
+  --red: #e55a4e;
+  --red-light: #2b1210;
+  --blue: #5aace0;
+  --blue-light: #0d2030;
+  --purple: #a67fd4;
+  --purple-light: #1e1030;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0;
+  min-height: 100%;
+}
+
+/* Header */
+.header {
+  background: var(--green);
+  margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))) calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
+  padding: 28px max(24px, env(safe-area-inset-left, 0px)) 24px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.header-title {
+  font-family: 'Montserrat', sans-serif;
+  font-size: clamp(22px, 5vw, 32px);
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: -.5px;
+  line-height: 1.1;
+}
+.header-sub {
+  font-size: 13px;
+  color: rgba(255,255,255,.75);
+  margin-top: 4px;
+  font-weight: 500;
+}
+.header-stats {
+  display: flex;
+  gap: 20px;
+  flex-shrink: 0;
+}
+.stat-pill {
+  text-align: center;
+  color: rgba(255,255,255,.9);
+}
+.stat-pill .num {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  display: block;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+.stat-pill .lbl {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  opacity: .75;
+}
+
+/* Filter bar */
+.filter-bar {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 10;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))) calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
+  padding: 10px max(16px, env(safe-area-inset-left, 0px));
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.filter-bar::-webkit-scrollbar { display: none; }
+
+.filter-btn {
+  flex-shrink: 0;
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--fg2);
+  font-size: 13px;
+  font-weight: 600;
+  font-family: 'Inter', sans-serif;
+  cursor: pointer;
+  transition: all .15s;
+  white-space: nowrap;
+}
+.filter-btn:hover { border-color: var(--green); color: var(--green); }
+.filter-btn.active { background: var(--green); border-color: var(--green); color: #fff; }
+
+/* Grid */
+.grid {
+  padding-block: 20px 32px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 16px;
+}
+
+/* Card */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform .15s, box-shadow .15s;
+}
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 2px 8px rgba(0,0,0,.1), 0 8px 24px rgba(0,0,0,.1);
+}
+.card.break-card {
+  opacity: .5;
+  pointer-events: none;
+}
+
+.card-top {
+  padding: 14px 16px 10px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.trail-num {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--green);
+  background: var(--green-light);
+  border-radius: 6px;
+  padding: 3px 7px;
+  flex-shrink: 0;
+  margin-top: 1px;
+  font-variant-numeric: tabular-nums;
+}
+.card-meta { flex: 1; min-width: 0; }
+.card-date {
+  font-size: 12px;
+  color: var(--fg2);
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.card-location {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--fg);
+  margin-top: 2px;
+  text-wrap: balance;
+  line-height: 1.2;
+}
+
+.card-badges {
+  padding: 0 16px 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.badge {
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 2px 9px;
+  border-radius: 20px;
+}
+.badge-boys { background: var(--blue-light); color: var(--blue); }
+.badge-girls { background: var(--purple-light); color: var(--purple); }
+.badge-family { background: var(--amber-light); color: var(--amber); }
+.badge-hard { background: var(--red-light); color: var(--red); }
+.badge-moderate { background: var(--amber-light); color: var(--amber); }
+.badge-easy { background: var(--green-light); color: var(--green); }
+.badge-dist {
+  background: var(--surface2);
+  color: var(--fg2);
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.card-comment {
+  padding: 0 16px 12px;
+  font-size: 13px;
+  color: var(--fg2);
+  line-height: 1.5;
+  flex: 1;
+}
+
+.card-actions {
+  padding: 10px 16px 14px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 8px;
+  text-decoration: none;
+  transition: opacity .15s, background .15s;
+  border: none;
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+}
+.btn:hover { opacity: .85; }
+.btn-photos {
+  background: var(--green);
+  color: #fff;
+}
+.btn-trail {
+  background: var(--surface2);
+  color: var(--fg2);
+  border: 1px solid var(--border);
+}
+.btn-trail:hover { color: var(--fg); }
+
+.card-attendees {
+  padding: 0 16px 10px;
+  font-size: 12px;
+  color: var(--fg2);
+  display: flex;
+  gap: 4px;
+  align-items: flex-start;
+}
+.card-attendees svg { flex-shrink: 0; margin-top: 1px; }
+
+.no-results {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 48px 24px;
+  color: var(--fg2);
+}
+.no-results p { font-size: 15px; }
+
+@media (max-width: 480px) {
+  .header { padding-bottom: 20px; }
+  .header-stats { gap: 14px; }
+  .stat-pill .num { font-size: 18px; }
+}
+</style>
+
+<div class="header">
+  <div>
+    <div class="header-title">🥾 Trail Tracker</div>
+    <div class="header-sub">Washington State · 2026</div>
+  </div>
+  <div class="header-stats" id="header-stats">
+    <div class="stat-pill"><span class="num" id="stat-total">29</span><span class="lbl">Hikes</span></div>
+    <div class="stat-pill"><span class="num" id="stat-boys">18</span><span class="lbl">Boys</span></div>
+    <div class="stat-pill"><span class="num" id="stat-girls">9</span><span class="lbl">Girls</span></div>
+    <div class="stat-pill"><span class="num" id="stat-family">2</span><span class="lbl">Family</span></div>
+  </div>
+</div>
+
+<div class="filter-bar">
+  <button class="filter-btn active" data-filter="all">All hikes</button>
+  <button class="filter-btn" data-filter="Boys">Boys</button>
+  <button class="filter-btn" data-filter="Girls">Girls</button>
+  <button class="filter-btn" data-filter="Family">Family</button>
+  <button class="filter-btn" data-filter="photos">Has photos</button>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<script>
+const hikes = [
+  { n:1,  date:"January 3, 2026",    day:"Saturday",  loc:"HeyBrook Lookout",    group:"Boys",   diff:"Moderate", dist:"2.0mi", attendees:"Ajith, Cijo, Thomas",                                       time:"7:10 AM – 9:10 AM",   comment:"Slight rain, no snow, no spikes needed.",            trail:"https://www.alltrails.com/trail/us/washington/heybrook-lookout-trail",          photos:"https://photos.app.goo.gl/rb3gWSVMWTYF5aq29" },
+  { n:2,  date:"January 11, 2026",   day:"Sunday",    loc:"Rattlesnake Ledge",   group:"Boys",   diff:"Moderate", dist:"5.5mi", attendees:"Jees, Ajith, Cijo, Binish",                                 time:"7:30 – 10:00 AM",     comment:"No snow, easy.",                                     trail:"https://www.alltrails.com/trail/us/washington/rattlesnake-ledge",              photos:"https://photos.app.goo.gl/SE8qnm4Z26fiYzf29" },
+  { n:3,  date:"January 17, 2026",   day:"Saturday",  loc:"Wallace Falls",       group:"Family", diff:"",         dist:"",      attendees:"Family trip",                                               time:"",                    comment:"Kids stayed at Middle Falls viewpoint; a few adults went up to Valley Overlook.", trail:"https://www.alltrails.com/trail/us/washington/wallace-falls-lake-loop", photos:"" },
+  { n:4,  date:"January 18, 2026",   day:"Sunday",    loc:"Heather Lake",        group:"Boys",   diff:"Moderate", dist:"4.4mi", attendees:"Binish, Jees, Cijo",                                        time:"7:30 AM – 10:30 AM",  comment:"Snow at the end; didn't use spikes.",                 trail:"https://www.alltrails.com/trail/us/washington/heather-lake-trail",             photos:"https://photos.app.goo.gl/keK3pPHvAeohgBg57" },
+  { n:5,  date:"January 19, 2026",   day:"Monday",    loc:"Heather Lake",        group:"Girls",  diff:"",         dist:"",      attendees:"Anu, Sonia",                                                time:"9:00 AM – 12:30 PM",  comment:"Snow at the end; needed spikes.",                     trail:"",                                                                             photos:"" },
+  { n:6,  date:"January 24, 2026",   day:"Saturday",  loc:"Heather Lake",        group:"Boys",   diff:"Moderate", dist:"4.4mi", attendees:"Tijo, Sajay, Thomas, Thomaskutty, Ajith, Jees, Deepu",     time:"",                    comment:"Very slippery ice — spikes a must.",                  trail:"",                                                                             photos:"https://photos.app.goo.gl/9jb2waUQ8Huyvg6a9" },
+  { n:7,  date:"January 24, 2026",   day:"Saturday",  loc:"Heather Lake",        group:"Girls",  diff:"",         dist:"",      attendees:"Sonia, Minu, Nita, Neethu, Sithara",                        time:"",                    comment:"Walked on the ice lake — not recommended!",           trail:"",                                                                             photos:"" },
+  { n:8,  date:"January 31, 2026",   day:"Saturday",  loc:"Poo Poo Point Trail", group:"Boys",   diff:"Moderate", dist:"6.8mi", attendees:"Tijo, Sajay, Thomas, Thomaskutty, Ajith, Cijo, Chrison, Charles, Jees, Binish", time:"6:45 AM – 10:23 AM", comment:"Start slow — the climb is hard. Take frequent breaks and stay hydrated.", trail:"https://www.alltrails.com/trail/us/washington/poo-poo-point-trail", photos:"https://photos.app.goo.gl/ap1oR8EeyC619UB96" },
+  { n:9,  date:"January 31, 2026",   day:"Saturday",  loc:"Rattlesnake Ledge",   group:"Girls",  diff:"Moderate", dist:"5.5mi", attendees:"Sonia, Minu, Nita, Neethu, Sithara, Ginny, Anu",           time:"2:00 PM – 5:00 PM",   comment:"Easy, not crowded. Not safe for kids at the top viewpoint.", trail:"https://www.alltrails.com/trail/us/washington/rattlesnake-ledge",        photos:"" },
+  { n:10, date:"February 7, 2026",   day:"Saturday",  loc:"Break",               group:"",       diff:"",         dist:"",      attendees:"",                                                          time:"",                    comment:"",                                                   trail:"",                                                                             photos:"", isBreak:true },
+  { n:11, date:"February 14, 2026",  day:"Saturday",  loc:"Lake 22",             group:"Boys",   diff:"Moderate", dist:"6.0mi", attendees:"Cijo, Jees, Thomaskutty",                                   time:"6:45 AM – 10:30 AM",  comment:"Headlights at the start; snow from one mile in — almost 2 feet near the lake.", trail:"https://www.alltrails.com/trail/us/washington/lake-22-trail", photos:"https://photos.app.goo.gl/zv5qiCDaSKafJ4HG9" },
+  { n:12, date:"February 14, 2026",  day:"Saturday",  loc:"HeyBrook Lookout",    group:"Girls",  diff:"Moderate", dist:"2.0mi", attendees:"Anu, Sithara, Sonia",                                       time:"",                    comment:"",                                                   trail:"https://www.alltrails.com/trail/us/washington/heybrook-lookout-trail",          photos:"" },
+  { n:13, date:"February 21, 2026",  day:"Saturday",  loc:"Lake 22",             group:"Boys",   diff:"Moderate", dist:"6.0mi", attendees:"Charles, Jees, Thomaskutty, Thomas, Ajith, Mejo, Tijo",    time:"7:15 AM – 11:05 AM",  comment:"Started late, back around 1 PM. Spikes all the way.",trail:"https://www.alltrails.com/trail/us/washington/lake-22-trail",                  photos:"https://photos.app.goo.gl/bnGcQ4s15cQiGqH56" },
+  { n:14, date:"February 21, 2026",  day:"Saturday",  loc:"HeyBrook Lookout",    group:"Girls",  diff:"Moderate", dist:"2.0mi", attendees:"Sona, Sonia, Neethu",                                       time:"2:45 PM – 5:00 PM",   comment:"",                                                   trail:"https://www.alltrails.com/trail/us/washington/heybrook-lookout-trail",          photos:"" },
+  { n:15, date:"February 28, 2026",  day:"Saturday",  loc:"Lake 22",             group:"Girls",  diff:"Moderate", dist:"6.0mi", attendees:"Anu, Sonia, Neethu, Nita, David",                           time:"",                    comment:"Spikes needed only past the halfway point.",          trail:"https://www.alltrails.com/trail/us/washington/lake-22-trail",                  photos:"" },
+  { n:16, date:"March 1, 2026",      day:"Sunday",    loc:"Bridal Veil Falls",   group:"Boys",   diff:"Moderate", dist:"2.1mi", attendees:"Jees, Thomaskutty, Ajith, Mejo, Tijo",                     time:"6:30 AM – 11:45 AM",  comment:"Muddy at the start, clear all the way up. No snow.",  trail:"https://www.alltrails.com/trail/us/washington/bridal-veil-falls-trail",         photos:"https://photos.app.goo.gl/7ABFPmre8FJhZiBM7" },
+  { n:17, date:"March 7, 2026",      day:"Saturday",  loc:"Index Wall",          group:"Boys",   diff:"Hard",     dist:"2.5mi", attendees:"Cijo, Ajith, Thomaskutty, George, Binish, Jees",           time:"7:30 AM – 11:00 AM",  comment:"Slight rain, hard trail — very steep towards the end.", trail:"https://www.alltrails.com/trail/us/washington/index-town-wall-trail",          photos:"https://photos.app.goo.gl/wfGQmEgeaR1Duifg8" },
+  { n:18, date:"March 14, 2026",     day:"Saturday",  loc:"Bridal Veil Falls",   group:"Girls",  diff:"Moderate", dist:"2.1mi", attendees:"Anu, Sithara, Sonia, Neethu, Minnu",                        time:"9:53 AM – 2:45 PM",   comment:"Very slushy with several fallen trees, very slippery on the way back.", trail:"https://www.alltrails.com/trail/us/washington/bridal-veil-falls-trail", photos:"" },
+  { n:19, date:"March 15, 2026",     day:"Sunday",    loc:"Bridal Veil Falls",   group:"Boys",   diff:"Moderate", dist:"2.1mi", attendees:"Cijo, Ajith, Thomas, Thomaskutty, Jees",                   time:"6:47 AM – summit 8:52 AM", comment:"Multiple fallen trees, thick snow from the parking area all the way up — spikes essential.", trail:"https://www.alltrails.com/trail/us/washington/bridal-veil-falls-trail", photos:"https://photos.app.goo.gl/5W3eigxpPpUUi7fD8" },
+  { n:20, date:"March 21, 2026",    day:"Saturday",  loc:"Lake Serene",                              group:"Boys",   diff:"Hard",     dist:"7.8mi",  attendees:"Thomas, Tijo, Jees, Sajay",                                       time:"6:26 AM – 1:06 PM",    comment:"Heavy loose snow post the Bridal Veil break made the upper rocky terrain tedious. Lake bridge snow-covered and uncrossable, views hidden by fog. First-timers: pack extra snacks and avoid during snowy conditions.",        trail:"https://www.alltrails.com/trail/us/washington/bridal-veil-falls-and-lake-serene",           photos:"https://photos.app.goo.gl/Ys3HLQpMyFcarehR9" },
+  { n:21, date:"March 28, 2026",    day:"Saturday",  loc:"Cable Line Trail to West Tiger #3",        group:"Boys",   diff:"Hard",     dist:"3.2mi",  attendees:"Thomas, Ajith, Jees, Binish",                                     time:"6:25 AM – 10:29 AM",   comment:"Dry solid ascent under bright morning skies, summit in just over two hours. A few slushy patches but no spikes required. The descent proved the tougher stretch.",                                                               trail:"https://www.alltrails.com/trail/us/washington/little-si-trail",                              photos:"https://photos.app.goo.gl/AcJejiWg7qat7XrbA" },
+  { n:22, date:"May 2, 2026",       day:"Saturday",  loc:"Little Si Trail",                          group:"Girls",  diff:"Moderate", dist:"4.0mi",  attendees:"Anu, Neethu, Soni",                                               time:"11:55 AM – 3:55 PM",   comment:"",                                                                                                                                                                                                                             trail:"https://www.alltrails.com/trail/us/washington/little-si-trail",                              photos:"" },
+  { n:23, date:"May 3, 2026",       day:"Sunday",    loc:"Ebey's Landing Trail",                     group:"Boys",   diff:"Moderate", dist:"3.6mi",  attendees:"Jiss, Jees, Thomas, Thomaskutty, Ajith, Tijo, Mejo",              time:"8:45 AM – 10:30 AM",   comment:"About 1 hr 40 min drive from Seattle. Easy family-friendly trail with scenic bluff views over Puget Sound. Parking limited (Discovery Pass required). Wildflowers line the path.",                                               trail:"https://www.alltrails.com/trail/us/washington/ebeys-landing-trail",                          photos:"https://photos.app.goo.gl/Wy65XWPQ64mMit8p9" },
+  { n:24, date:"May 10, 2026",      day:"Sunday",    loc:"Mount Catherine Trail",                    group:"Boys",   diff:"Moderate", dist:"2.8mi",  attendees:"Jees, Thomaskutty, Ajith, Cijo",                                  time:"7:36 AM – 11:13 AM",   comment:"4.5 miles of gravel road to trailhead. Snow from the first 300 m. Steep final 0.5 mi with 515 ft gain. Summit at 9:20 AM — panoramic views of Mount Rainier and Keechelus Lake.",                                              trail:"https://www.alltrails.com/trail/us/washington/mount-catherine-1348",                         photos:"https://photos.app.goo.gl/zPrgMrZFkt37m3ns7" },
+  { n:25, date:"June 7, 2026",      day:"Sunday",    loc:"Mount Pilchuck Trail",                     group:"Boys",   diff:"Hard",     dist:"5.4mi",  attendees:"Jees, Thomaskutty, Ajith, Binish, Chrison",                       time:"7:04 AM – 1:05 PM",    comment:"Transitions from moody fog and rain into a snowy wonderland. Historic 1918 Mount Pilchuck Fire Lookout cabin at the summit — a narrow pipe ladder leads to the final 200 ft.",                                                    trail:"https://www.alltrails.com/trail/us/washington/mount-pilchuck-trail",                         photos:"https://photos.app.goo.gl/bmSjVQ6DWXKd97YC9" },
+  { n:26, date:"",                  day:"",          loc:"",                                         group:"",       diff:"",         dist:"",       attendees:"",                                                                time:"",                     comment:"",                                                                                                                                                                                                                             trail:"",                                                                                           photos:"", isBreak:true },
+  { n:27, date:"August 19, 2026",   day:"Wednesday", loc:"Snow Lake Trail",                          group:"Girls",  diff:"Moderate", dist:"6.7mi",  attendees:"Anu, Soni",                                                       time:"11:45 AM – 5:00 PM",   comment:"Tough rocky trail almost all the way up. Spent an hour near the lake. Restrooms at the trailhead.",                                                                                                                                 trail:"https://www.alltrails.com/trail/us/washington/snow-lake-trail",                              photos:"" },
+  { n:28, date:"August 22, 2026",   day:"Saturday",  loc:"Snow Lake Trail",                          group:"Boys",   diff:"Moderate", dist:"6.7mi",  attendees:"Jees, Thomaskutty, Sajay",                                        time:"6:45 AM – 10:55 AM",   comment:"Reached Snow Lake at 8:55 AM — extremely cloudy with near-zero visibility. Day-use pass $5. Parking crowded by 7 AM.",                                                                                                              trail:"https://www.alltrails.com/trail/us/washington/snow-lake-trail",                              photos:"https://photos.app.goo.gl/tZJQFzmiFtD3kn5Z6" },
+  { n:29, date:"September 5, 2026", day:"Saturday",  loc:"Dirty Harry's Balcony",                    group:"Boys",   diff:"Moderate", dist:"4.6mi",  attendees:"Jees, Thomaskutty",                                               time:"6:26 AM – 9:47 AM",    comment:"Steep climbs at the start, easier later. Several side routes — easy to lose the trail with fallen leaves. Strong cold wind at the balcony despite sunny skies.",                                                                   trail:"https://www.alltrails.com/trail/us/washington/dirty-harrys-balcony-via-birdhouse-trail",    photos:"https://photos.app.goo.gl/rdCXn4tiMg3Tuo7P6" },
+  { n:30, date:"September 19, 2026",day:"Saturday",  loc:"Talapus and Olallie Lakes",                group:"Boys",   diff:"Moderate", dist:"5.8mi",  attendees:"Thomas, Jees, Binish",                                            time:"7:09 AM – 11:40 AM",   comment:"Relaxed hike with beautiful lake and forest views. Parking very limited — cars parked along the road for nearly a mile by our return. Olallie Lake was the highlight; magical in fall colors.",                                        trail:"https://www.alltrails.com/trail/us/washington/talapus-and-olallie-lakes-via-olallie-lake-trail--5", photos:"https://photos.app.goo.gl/Jj4VLzvQqJfdMNvb7" },
+  { n:31, date:"October 17, 2026",  day:"Saturday",  loc:"Blue Lake Trail",                          group:"Family", diff:"Moderate", dist:"",       attendees:"Family",                                                          time:"2:15 PM – 5:04 PM",    comment:"Reached the lake in 1 hr 22 min. Cold with exposed tree roots near the start. Parking very limited, toilet closed, parking pass required.",                                                                                        trail:"",                                                                                           photos:"" },
+];
+
+function groupBadgeClass(g) {
+  if (g === 'Boys') return 'badge-boys';
+  if (g === 'Girls') return 'badge-girls';
+  if (g === 'Family') return 'badge-family';
+  return '';
+}
+function diffBadgeClass(d) {
+  if (d === 'Hard') return 'badge-hard';
+  if (d === 'Moderate') return 'badge-moderate';
+  if (d === 'Easy') return 'badge-easy';
+  return '';
+}
+
+function renderCards(filter) {
+  const grid = document.getElementById('grid');
+  const filtered = hikes.filter(h => {
+    if (h.isBreak) return false;
+    if (filter === 'all') return true;
+    if (filter === 'photos') return !!h.photos;
+    return h.group === filter;
+  });
+
+  if (!filtered.length) {
+    grid.innerHTML = '<div class="no-results"><p>No hikes match this filter.</p></div>';
+    return;
+  }
+
+  grid.innerHTML = filtered.map(h => `
+    <article class="card${h.isBreak ? ' break-card' : ''}">
+      <div class="card-top">
+        <div class="trail-num">#${h.n}</div>
+        <div class="card-meta">
+          <div class="card-date">
+            <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true"><rect x="1" y="2" width="10" height="9" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M4 1v2M8 1v2M1 5h10" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+            ${h.date} · ${h.day}
+          </div>
+          <div class="card-location">${h.loc}</div>
+        </div>
+      </div>
+      <div class="card-badges">
+        ${h.group ? `<span class="badge ${groupBadgeClass(h.group)}">${h.group}</span>` : ''}
+        ${h.diff ? `<span class="badge ${diffBadgeClass(h.diff)}">${h.diff}</span>` : ''}
+        ${h.dist ? `<span class="badge badge-dist"><svg width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2 10L6 2l4 8" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M3.5 7h5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>${h.dist}</span>` : ''}
+        ${h.time ? `<span class="badge badge-dist" style="font-size:11px">${h.time}</span>` : ''}
+      </div>
+      ${h.attendees ? `<div class="card-attendees"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><circle cx="4.5" cy="3.5" r="2" stroke="currentColor" stroke-width="1.3"/><path d="M1 10c0-1.933 1.567-3.5 3.5-3.5S8 8.067 8 10" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="9" cy="3.5" r="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M9.5 7.5c1.1.3 1.9 1.3 1.9 2.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg><span>${h.attendees}</span></div>` : ''}
+      ${h.comment ? `<div class="card-comment">${h.comment}</div>` : ''}
+      ${(h.photos || h.trail) ? `
+      <div class="card-actions">
+        ${h.photos ? `<a class="btn btn-photos" href="${h.photos}" target="_blank" rel="noopener">
+          <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true"><rect x="1" y="2.5" width="12" height="9" rx="1.5" stroke="currentColor" stroke-width="1.3"/><circle cx="7" cy="7" r="2.2" stroke="currentColor" stroke-width="1.3"/><circle cx="10.5" cy="4.5" r=".8" fill="currentColor"/></svg>
+          View Photos
+        </a>` : ''}
+        ${h.trail ? `<a class="btn btn-trail" href="${h.trail}" target="_blank" rel="noopener">
+          <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 12L7 2l5 10" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M4 8.5h6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          AllTrails
+        </a>` : ''}
+      </div>` : ''}
+    </article>
+  `).join('');
+}
+
+// Filter buttons
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderCards(btn.dataset.filter);
+  });
+});
+
+renderCards('all');
+
+// recompute header stats from data
+(function() {
+  const real = hikes.filter(h => !h.isBreak && h.group);
+  document.getElementById('stat-total').textContent = real.length;
+  document.getElementById('stat-boys').textContent = real.filter(h => h.group === 'Boys').length;
+  document.getElementById('stat-girls').textContent = real.filter(h => h.group === 'Girls').length;
+  document.getElementById('stat-family').textContent = real.filter(h => h.group === 'Family').length;
+})();
+</script>
